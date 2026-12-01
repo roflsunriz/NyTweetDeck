@@ -16,7 +16,11 @@ val releaseSigningAvailable = listOf(
 
 android {
     namespace = "dev.nytweetdeck.android"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "dev.nytweetdeck.android"
@@ -95,7 +99,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     val okHttpBom = platform("com.squareup.okhttp3:okhttp-bom:5.5.1")
 
     implementation(composeBom)
