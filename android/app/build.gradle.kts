@@ -16,7 +16,11 @@ val releaseSigningAvailable = listOf(
 
 android {
     namespace = "dev.nytweetdeck.android"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "dev.nytweetdeck.android"
