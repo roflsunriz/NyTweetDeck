@@ -5,6 +5,8 @@
 - 修正: `PostDetailDialog` のみで背景クリックによる閉じる操作を有効化した。`Modal` の既定値は従来どおり無効で、イベント発生元が背景そのものの場合だけ閉じるため、詳細パネル内の投稿、返信、ボタン操作では閉じない。
 - ローカル検証: Bun 1.5.0 / TypeScript 7.1.2でformat・lint・型検査・263件のテスト・build・依存監査が成功した。Spring Boot 4.2.0のMaven verifyは164件成功した。
 - ブラウザ検証: 隔離したChrome headlessの1440pxデスクトップ回帰シナリオで、詳細を開いた後に背景のぼかし領域を実マウスクリックし、詳細が閉じて元の履歴へ復帰することを確認した（`detailBackdropClose: true`）。既存の詳細、返信、動画、設定、共有、Undoを含む全UI検証も成功した。
+- 公開: `v1.9.1` のRelease workflow `50628497129` が成功し、公開Releaseを作成した。公開ZIPのSHA-256は`D052FC445886EEF425B1D93D94BBEC242CF16898B5CBA48F0ABC972F39E8FD48`、ZIP内JARのSHA-256は`C6CA7230939746489F3D85DBC837CF0C999D6F07B9E472861F770ABEFFABA61D`で、GitHubの資産ダイジェストと照合した。
+- 稼働版反映: Windowsの既存v1.9.0 JARを同一SHA-256の退避コピーにしてから、公開ZIP内のv1.9.1 JARを原子的に置換し、自動起動で再起動した。実行中JARの版とSHA-256は公開物と一致し、HTTP `127.0.0.1:18080` とHTTPS `ny.tweetdeck.com` はともに200/ready、両待受は同じloopbackのJavaプロセス、タスクはRunningであることを確認した。配信JavaScriptはJAR内資産とSHA-256一致し、背景自身だけを判定して閉じる処理を含む。認証、設定、HTTPS証明書の更新前ハッシュはすべて維持された。
 
 ## 2026-12-20: Android 0.7.1 / Issue #50 ログイン確認の復旧
 
