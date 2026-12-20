@@ -1,6 +1,5 @@
 export type PostTextSegment =
-  | { kind: "text" | "hashtag"; text: string }
-  | { kind: "url"; text: string; url: string };
+  { kind: "text" | "hashtag"; text: string } | { kind: "url"; text: string; url: string };
 
 const TOKEN_PATTERN = /https?:\/\/[^\s<>"'。、！？]+|#[\p{L}\p{N}_]+/giu;
 const TRAILING_PUNCTUATION = new Set([".", ",", "!", "?", ":", ";", "。", "、", "！", "？"]);

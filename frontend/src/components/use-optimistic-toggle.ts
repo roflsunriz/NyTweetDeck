@@ -35,11 +35,12 @@ export function useOptimisticToggle(
   onErrorRef.current = onError;
 
   useEffect(() => {
+    const queues = queuesRef.current;
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      for (const queue of queuesRef.current.values()) clearTimeout(queue.rollbackTimer);
-      queuesRef.current.clear();
+      for (const queue of queues.values()) clearTimeout(queue.rollbackTimer);
+      queues.clear();
     };
   }, []);
 

@@ -482,9 +482,9 @@ function TimelineColumnContent({
         }
       })
       .catch((subscriptionError) => {
-        if (
-          !(subscriptionError instanceof DOMException && subscriptionError.name === "AbortError")
-        ) {
+        if (!(
+          subscriptionError instanceof DOMException && subscriptionError.name === "AbortError"
+        )) {
           setLiveError(true);
         }
       });

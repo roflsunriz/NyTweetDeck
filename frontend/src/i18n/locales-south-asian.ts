@@ -227,8 +227,10 @@ export const overrides: Partial<Record<Locale, TranslationOverride>> = {
     noPosts: "दिखाने के लिए कोई पोस्ट नहीं है।",
     sharedSettingsLoadError:
       "साझा सेटिंग लोड नहीं हो सकीं। NyTweetDeck को फिर शुरू करें या दोबारा प्रयास करें।",
-    sharedSettingsSaveError: "साझा सेटिंग सहेजी नहीं जा सकीं। बदलाव अभी अन्य पतों पर उपलब्ध नहीं हैं।",
-    sharedSettingsConflict: "सेटिंग दूसरी विंडो में बदली गई थीं; नवीनतम साझा सेटिंग लोड कर दी गई हैं।",
+    sharedSettingsSaveError:
+      "साझा सेटिंग सहेजी नहीं जा सकीं। बदलाव अभी अन्य पतों पर उपलब्ध नहीं हैं।",
+    sharedSettingsConflict:
+      "सेटिंग दूसरी विंडो में बदली गई थीं; नवीनतम साझा सेटिंग लोड कर दी गई हैं।",
     filterPosts: "पोस्ट को कई शर्तों से फ़िल्टर करें",
     filterAll: "सभी",
     filterText: "टेक्स्ट",
@@ -270,7 +272,8 @@ export const overrides: Partial<Record<Locale, TranslationOverride>> = {
     zoomIn: "ज़ूम इन",
     zoomOut: "ज़ूम आउट",
     resetImageView: "स्थिति और ज़ूम रीसेट करें",
-    imageViewerHelp: "स्थान बदलने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें और वापस जाने के लिए Esc दबाएँ।",
+    imageViewerHelp:
+      "स्थान बदलने के लिए खींचें, ज़ूम के लिए स्क्रॉल करें और वापस जाने के लिए Esc दबाएँ।",
     xArticle: "X लेख",
     openArticle: "लेख पढ़ें",
     closeArticle: "लेख बंद करें",
@@ -407,8 +410,10 @@ export const overrides: Partial<Record<Locale, TranslationOverride>> = {
     retry: "আবার চেষ্টা করুন",
     loadMore: "আরও লোড করুন",
     noPosts: "দেখানোর মতো কোনো পোস্ট নেই।",
-    sharedSettingsLoadError: "শেয়ার করা সেটিং লোড করা যায়নি। NyTweetDeck পুনরায় চালু করুন বা আবার চেষ্টা করুন।",
-    sharedSettingsSaveError: "শেয়ার করা সেটিং সংরক্ষণ করা যায়নি। পরিবর্তনগুলো এখনো অন্য ঠিকানায় পাওয়া যাবে না।",
+    sharedSettingsLoadError:
+      "শেয়ার করা সেটিং লোড করা যায়নি। NyTweetDeck পুনরায় চালু করুন বা আবার চেষ্টা করুন।",
+    sharedSettingsSaveError:
+      "শেয়ার করা সেটিং সংরক্ষণ করা যায়নি। পরিবর্তনগুলো এখনো অন্য ঠিকানায় পাওয়া যাবে না।",
     sharedSettingsConflict: "অন্য উইন্ডোতে সেটিং বদলেছে; সর্বশেষ শেয়ার করা সেটিং লোড করা হয়েছে।",
     filterPosts: "একাধিক শর্তে পোস্ট ফিল্টার করুন",
     filterAll: "সব",
