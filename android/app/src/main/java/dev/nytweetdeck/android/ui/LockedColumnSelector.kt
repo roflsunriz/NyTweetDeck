@@ -36,8 +36,8 @@ internal fun LockedColumnSelector(
                 DropdownMenuItem(
                     text = { Text(column.title) },
                     onClick = {
-                        expanded = false
                         onSelect(index)
+                        expanded = false
                     },
                     modifier = Modifier.testTag("locked-column-select-" + column.id),
                 )

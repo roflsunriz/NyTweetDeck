@@ -106,13 +106,7 @@ fun NyTweetDeckApp(providedViewModel: DeckViewModel? = null) {
         val environment = XApiEnvironment(context) {
             runCatching {
                 val state = AccountStore(accountStoreFile).snapshot()
-                (state.selectedAccount ?: state.accounts.firstOrNull())?.let {
-                    XSessionCredentials(
-                        bearerToken = it.webBearerToken,
-                        authToken = it.authToken,
-                        csrfToken = it.csrfToken,
-                    )
-                }
+                (state.selectedAccount ?: state.accounts.firstOrNull())?.let(XSessionCredentials::from)
             }.getOrNull()
         }
         val graphQlClient = environment.graphQlClient()
@@ -607,6 +601,7 @@ fun NyTweetDeckApp(providedViewModel: DeckViewModel? = null) {
                         putExtra(LoginActivity.EXTRA_PROFILE_NAME, "nytweetdeck-${UUID.randomUUID()}")
                     })
                 },
+                onRetryVerification = viewModel::retryCapturedSessionVerification,
                 onSelectAccount = viewModel::selectAccount,
             )
             OpenDialog.SETTINGS -> SettingsDialog(

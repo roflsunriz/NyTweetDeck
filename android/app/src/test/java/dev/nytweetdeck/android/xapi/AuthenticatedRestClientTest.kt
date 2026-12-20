@@ -36,6 +36,7 @@ class AuthenticatedRestClientTest {
         assertEquals("transaction-1", interceptor.requests[0].header(TRANSACTION_HEADER))
         assertEquals("transaction-2", interceptor.requests[1].header(TRANSACTION_HEADER))
         assertEquals("ja-jp", interceptor.requests[0].header("X-Twitter-Client-Language"))
+        assertEquals("auth_token=auth-fixture; ct0=csrf-fixture; twid=u%3D42", interceptor.requests[0].header("Cookie"))
         assertEquals("alice", interceptor.requests[0].url.queryParameter("screen_name"))
         assertEquals(1, transactions.invalidations)
         assertEquals(

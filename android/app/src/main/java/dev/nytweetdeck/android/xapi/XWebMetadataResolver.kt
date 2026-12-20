@@ -539,7 +539,7 @@ class XWebMetadataResolver(
 
 /** 保存済みWebセッションでX公式Webホームを取得するための要求ヘッダー。 */
 internal fun XSessionCredentials.homeFetchHeaders(): Map<String, String> = mapOf(
-    "Cookie" to "auth_token=${authToken}; ct0=${csrfToken}",
+    "Cookie" to webSessionCookieHeader(),
     "X-CSRF-Token" to csrfToken,
     "X-Twitter-Auth-Type" to "OAuth2Session",
     "X-Twitter-Active-User" to "yes",

@@ -3,7 +3,6 @@ package dev.nytweetdeck.android
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.test.platform.app.InstrumentationRegistry
@@ -30,7 +29,7 @@ class CachedTimelineSmokeTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("deck-columns").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("deck-columns").performScrollToKey(homeColumnId)
+        composeRule.navigateToDeckColumn(homeColumnId)
         composeRule.waitUntil(timeoutMillis = 3_000) {
             composeRule.onAllNodes(
                 hasTestTag("timeline-posts") and hasAnyAncestor(hasTestTag("column-$homeColumnId")),

@@ -22,7 +22,7 @@ class NotificationRepository(
         )
         cursor?.takeIf(String::isNotBlank)?.let { variables["cursor"] = it }
         val body = graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             "notifications",
             variables,
             language,

@@ -136,6 +136,7 @@ class XClientTransactionIdServiceTest {
                     bearerToken = "bearer",
                     authToken = "auth-tok",
                     csrfToken = "csrf-tok",
+                    userId = "42",
                 )
             },
         )
@@ -143,7 +144,7 @@ class XClientTransactionIdServiceTest {
         service.generate("POST", "https://x.com/i/api/graphql/id/CreateRetweet".toHttpUrl())
 
         val home = requests.first { it.url == HOME_URL }
-        assertEquals("auth_token=auth-tok; ct0=csrf-tok", home.headers["Cookie"])
+        assertEquals("auth_token=auth-tok; ct0=csrf-tok; twid=u%3D42", home.headers["Cookie"])
         val onDemand = requests.first { it.url == ON_DEMAND_URL }
         assertTrue(onDemand.headers["Cookie"].isNullOrEmpty())
     }

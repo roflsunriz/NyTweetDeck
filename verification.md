@@ -1,5 +1,13 @@
 # 検証手順
 
+## 2026-12-20: Android 0.7.1 / Issue #50 ログイン確認の復旧
+
+- 原因: AndroidはログインCookieの`twid`をアカウントID検出にだけ使い、保存前の署名素材取得、GraphQL、RESTなどのWeb API要求には`auth_token`と`ct0`しか送っていなかった。X側がセッションを識別できず、ログイン完了後のアカウント確認が失敗した。
+- 修正: `XSessionCredentials`と保存済みアカウントからユーザーIDを引き継ぎ、全Web API要求と`/home`の署名/定義取得へ正規形の`twid`を追加した。確認失敗時は同じ取得済みセッションを使う「再試行」を追加し、ブラウザログインをやり直さない。横移動ロック中のカラム選択は、メニューを閉じる前に`requestScrollToItem`を要求するよう修正した。
+- ローカル検証: `testDebugUnitTest`、`lintDebug`、`lintRelease`、`assembleDebug`、`assembleDebugAndroidTest`、`assembleRelease`が成功。AndroidのOSV監査は33依存関係で既知の未撤回脆弱性0件、Android 0.7.1の変更履歴抽出も成功した。
+- AQUOS `353439835110621`: 保存済みアカウントがあることをファイル名だけで確認し、同一証明書のdebug/test APKを一時導入して検証後にnon-debuggable releaseへ復元した。`LiveSavedSessionSmokeTest`は保存済みセッションで実Xホーム投稿の取得に成功し、ログイン操作・投稿・反応の変更は行っていない。横移動ロック、9カラム目の明示選択、新着移動を含む`TimelineNavigationUiTest` 4件も成功した。
+- 稼働版反映: final APKはversionName 0.7.1/versionCode 21、non-debuggable、既存版と同じ署名証明書で、AQUOS上のSHA-256 `FE0301E5568E9FA6340E1E42A37C124C4B4252D6C9CA6454CE86AFC31BA44F55` と一致した。アプリデータのinodeは更新前後で維持され、最終releaseを起動してPID 12052を確認した。
+
 ## 2026-11-10: README本文と配布情報の整備
 
 - Git履歴の移動前後と現在のREADMEを比較し、移動案内・競合マーカー・新たなコードフェンス不整合が残っていないことを確認した。復元で追加された相対リンクの参照先とアンカーを確認した。

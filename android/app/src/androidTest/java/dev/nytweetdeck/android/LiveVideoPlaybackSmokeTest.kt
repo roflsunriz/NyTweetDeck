@@ -31,15 +31,15 @@ class LiveVideoPlaybackSmokeTest {
         val columns = DeckSettingsStore(
             context.filesDir.toPath().resolve("layout/settings.json"),
         ).load().columns
-        val homeIndex = columns.indexOfLast { it.kind == ColumnKind.HOME_FOR_YOU }
-        assumeTrue("おすすめカラムがない環境では実動画テストを省略します。", homeIndex >= 0)
-        val homeColumnId = columns[homeIndex].id
-        val homeAncestor = hasAnyAncestor(hasTestTag("column-$homeColumnId"))
+        val homeColumnId = columns.lastOrNull { it.kind == ColumnKind.HOME_FOR_YOU }?.id
+        assumeTrue("おすすめカラムがない環境では実動画テストを省略します。", homeColumnId != null)
+        val resolvedHomeColumnId = requireNotNull(homeColumnId)
+        val homeAncestor = hasAnyAncestor(hasTestTag("column-$resolvedHomeColumnId"))
 
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("deck-columns").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("deck-columns").performScrollToIndex(homeIndex)
+        composeRule.navigateToDeckColumn(resolvedHomeColumnId)
         composeRule.waitUntil(60_000) {
             composeRule.onAllNodes(hasTestTag("timeline-posts") and homeAncestor)
                 .fetchSemanticsNodes().isNotEmpty()
@@ -48,7 +48,7 @@ class LiveVideoPlaybackSmokeTest {
         val inspected = hashSetOf<String>()
         var videoTag: String? = null
         var videoAttempts = 0
-        val maximum = minOf(postCount(homeColumnId), 60)
+        val maximum = minOf(postCount(resolvedHomeColumnId), 60)
 
         search@ for (index in 0 until maximum) {
             timeline.performScrollToIndex(index)

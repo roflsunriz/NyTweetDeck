@@ -20,7 +20,7 @@ class UserDirectoryRepository(
             "有効なXユーザー名を入力してください。"
         }
         val body = graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             "userByScreenName",
             mapOf("screen_name" to username, "withGrokTranslatedBio" to false),
             language,
@@ -30,7 +30,7 @@ class UserDirectoryRepository(
 
     fun profile(account: AccountSecrets, userId: String, language: String = "ja"): UserProfilePage {
         require(userId.matches(Regex("[0-9]{1,24}"))) { "XユーザーID形式が不正です。" }
-        val credentials = XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken)
+        val credentials = XSessionCredentials.from(account)
         val profileBody = graphQlExecutor.execute(
             credentials,
             "userByRestId",
@@ -86,7 +86,7 @@ class UserDirectoryRepository(
         }
         return timelineParser.parse(
             graphQlExecutor.execute(
-                XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+                XSessionCredentials.from(account),
                 purpose,
                 variables,
                 language,

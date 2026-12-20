@@ -76,10 +76,7 @@ class ColumnRetentionSmokeTest {
             trendRepository = TrendRepository(executor),
         )
         composeRule.activity.setContent { NyTweetDeckApp(providedViewModel = viewModel) }
-        val sourceIndex = 0
-        val destinationIndex = 1
-
-        composeRule.onNodeWithTag("deck-columns").performScrollToIndex(sourceIndex)
+        composeRule.navigateToDeckColumn(source.id)
         composeRule.waitUntil(30_000) {
             timelineNodes(source.id).isNotEmpty() ||
                 composeRule.onAllNodesWithTag("timeline-load-failed").fetchSemanticsNodes().isNotEmpty()
@@ -105,9 +102,9 @@ class ColumnRetentionSmokeTest {
         composeRule.waitForIdle()
         val before = firstVisiblePost(source.id)
 
-        composeRule.onNodeWithTag("deck-columns").performScrollToIndex(destinationIndex)
+        composeRule.navigateToDeckColumn(destination.id)
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("deck-columns").performScrollToIndex(sourceIndex)
+        composeRule.navigateToDeckColumn(source.id)
         composeRule.waitUntil(1_000) { timelineNodes(source.id).isNotEmpty() }
 
         val sourceColumn = hasTestTag("column-${source.id}")
@@ -137,7 +134,7 @@ class ColumnRetentionSmokeTest {
             composeRule.onAllNodesWithTag("post-701").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("close-post-detail").performClick()
-        composeRule.onNodeWithTag("deck-columns").performScrollToIndex(2)
+        composeRule.navigateToDeckColumn(trends.id)
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithTag("trend-list").fetchSemanticsNodes().isNotEmpty()
         }

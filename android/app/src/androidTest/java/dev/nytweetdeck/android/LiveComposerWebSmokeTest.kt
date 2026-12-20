@@ -22,7 +22,7 @@ class LiveComposerWebSmokeTest {
         val account = AccountStore(accountFile).selectedAccount()
             ?: error("保存済みのXアカウントがありません。")
         val environment = XApiEnvironment(context) {
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken)
+            XSessionCredentials.from(account)
         }
         val client = environment.composerWebClient()
         val fixture = File(context.cacheDir, "composer-smoke.png")

@@ -6,9 +6,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import dev.nytweetdeck.android.model.*
 import dev.nytweetdeck.android.ui.DeckContent
+import dev.nytweetdeck.android.ui.LockedColumnSelector
 import dev.nytweetdeck.android.ui.theme.NyTweetDeckTheme
 import dev.nytweetdeck.android.xapi.TimelineResponseParser
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -77,9 +79,61 @@ class TimelineNavigationUiTest {
         composeRule.onNodeWithTag("column-a").assertIsDisplayed()
         composeRule.onNodeWithTag("timeline-posts").performScrollToIndex(20)
         composeRule.onNodeWithTag("post-120").assertIsDisplayed()
-        composeRule.onNodeWithTag("locked-column-selector").performClick()
-        composeRule.onNodeWithTag("locked-column-select-b").performClick()
+        composeRule.navigateToDeckColumn("b")
         composeRule.onNodeWithTag("column-b").assertIsDisplayed()
+    }
+
+    @Test
+    fun horizontalLockSelectsTheLastOfManyColumnsWithoutReenablingSwiping() {
+        val columns = (1..9).map { index ->
+            DeckColumn("column-$index", ColumnKind.HOME_FOR_YOU, "Column $index")
+        }
+        val deck = timelineState().copy(lockColumnSwipe = true, columns = columns)
+        var visibleColumnIds = emptySet<String>()
+        composeRule.activity.setContent {
+            NyTweetDeckTheme {
+                DeckContent(
+                    state = deck, columnScrollPositions = emptyMap(),
+                    onRemoveColumn = {}, onAddColumn = {}, onOpenAccounts = {}, onRefreshColumn = {},
+                    onLoadMoreColumn = {}, onClearNewPostsColumn = {}, onVisibleColumnsChanged = { ids ->
+                        visibleColumnIds = ids
+                    },
+                    onMoveColumn = { _, _ -> }, onSaveColumnScrollPosition = { _, _, _, _ -> },
+                    autoTranslatePosts = false,
+                )
+            }
+        }
+
+        composeRule.navigateToDeckColumn("column-9")
+        composeRule.waitForIdle()
+
+        assertTrue("visible columns: $visibleColumnIds", "column-9" in visibleColumnIds)
+        val selectedVisibleColumns = visibleColumnIds
+        composeRule.onNodeWithTag("deck-columns").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        assertEquals(selectedVisibleColumns, visibleColumnIds)
+    }
+
+    @Test
+    fun lockedColumnSelectorReportsTheLastOfManyColumns() {
+        val columns = (1..9).map { index ->
+            DeckColumn("column-$index", ColumnKind.HOME_FOR_YOU, "Column $index")
+        }
+        var selected = -1
+        composeRule.activity.setContent {
+            NyTweetDeckTheme {
+                LockedColumnSelector(
+                    columns = columns,
+                    selectedIndex = 0,
+                    onSelect = { index -> selected = index },
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("locked-column-selector").performClick()
+        composeRule.onNodeWithTag("locked-column-select-column-9").performScrollTo().performClick()
+
+        composeRule.runOnIdle { assertEquals(8, selected) }
     }
 
     private fun timelineState(): DeckUiState {

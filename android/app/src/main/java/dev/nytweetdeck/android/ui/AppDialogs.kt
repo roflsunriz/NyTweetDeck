@@ -242,6 +242,7 @@ internal fun AccountsDialog(
     state: DeckUiState,
     onDismiss: () -> Unit,
     onLogin: () -> Unit,
+    onRetryVerification: () -> Unit,
     onSelectAccount: (String) -> Unit,
 ) {
     Popup(
@@ -309,10 +310,18 @@ internal fun AccountsDialog(
                             Text(stringResource(R.string.verifying_x_account))
                         }
                     }
-                    AccountAuthStatus.FAILED -> Text(
-                        stringResource(R.string.x_account_verification_failed),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    AccountAuthStatus.FAILED -> {
+                        Text(
+                            stringResource(R.string.x_account_verification_failed),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        TextButton(
+                            onClick = onRetryVerification,
+                            modifier = Modifier.testTag("retry-x-account-verification"),
+                        ) {
+                            Text(stringResource(R.string.retry))
+                        }
+                    }
                     AccountAuthStatus.IDLE -> Unit
                 }
                 Button(

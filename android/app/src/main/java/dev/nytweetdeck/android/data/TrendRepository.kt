@@ -19,7 +19,7 @@ class TrendRepository(
     fun load(account: AccountSecrets, cursor: String? = null, language: String = "ja"): TrendPage {
         val query = TimelineQueryFactory.create("trends", null, cursor)
         val body = graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             query.purpose,
             query.variables,
             language,

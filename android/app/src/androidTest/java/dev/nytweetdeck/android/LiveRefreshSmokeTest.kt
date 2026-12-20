@@ -10,7 +10,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.performScrollToKey
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.nytweetdeck.android.data.DeckSettingsStore
 import dev.nytweetdeck.android.model.ColumnKind
@@ -35,7 +34,7 @@ class LiveRefreshSmokeTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("deck-columns").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("deck-columns").performScrollToKey(homeColumnId)
+        composeRule.navigateToDeckColumn(homeColumnId)
         composeRule.waitUntil(120_000) {
             composeRule.onAllNodes(
                 hasTestTag("timeline-posts") and hasAnyAncestor(hasTestTag("column-$homeColumnId")),

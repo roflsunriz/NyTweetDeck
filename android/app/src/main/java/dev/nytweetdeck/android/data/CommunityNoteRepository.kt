@@ -32,7 +32,7 @@ class CommunityNoteRepository(
             // Keep note requests serial while allowing completed cache hits during a request.
             synchronized(upstreamLock) {
                 val body = graphQlExecutor.execute(
-                    XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+                    XSessionCredentials.from(account),
                     "communityNote", mapOf("note_id" to noteId), target,
                 )
                 notificationParser.parseCommunityNote(body, noteId, target)
@@ -56,11 +56,7 @@ class CommunityNoteRepository(
 
     fun load(account: AccountSecrets, noteId: String, language: String = "ja"): CommunityNotePage {
         require(NOTE_ID.matches(noteId)) { "コミュニティノートIDの形式が不正です。" }
-        val credentials = XSessionCredentials(
-            account.webBearerToken,
-            account.authToken,
-            account.csrfToken,
-        )
+        val credentials = XSessionCredentials.from(account)
         val detail = loadNote(account, noteId, language)
         val postBody = graphQlExecutor.execute(
             credentials,

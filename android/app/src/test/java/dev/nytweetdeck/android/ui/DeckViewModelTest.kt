@@ -13,6 +13,7 @@ import dev.nytweetdeck.android.data.PostDetailRepository
 import dev.nytweetdeck.android.data.PostTranslationRepository
 import dev.nytweetdeck.android.data.XPostTranslationEndpoint
 import dev.nytweetdeck.android.model.CapturedWebSession
+import dev.nytweetdeck.android.model.AccountAuthStatus
 import dev.nytweetdeck.android.model.ColumnKind
 import dev.nytweetdeck.android.model.DeckColumn
 import dev.nytweetdeck.android.model.DeckUiState
@@ -155,6 +156,53 @@ class DeckViewModelTest {
             assertEquals("nytd_user", viewModel.state.value.accounts.single().username)
             assertFalse(viewModel.state.value.toString().contains("auth-fixture"))
             assertEquals("42", AccountStore(accountFile).selectedAccountId())
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun failedCapturedSessionCanBeRetriedWithoutOpeningTheLoginFlowAgain() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        try {
+            val root = temporaryFolder.root
+            val accountFile = root.resolve("no-backup/accounts/accounts.json")
+            var attempts = 0
+            val verifier = XSessionVerifier { session ->
+                attempts++
+                if (attempts == 1) error("temporary verification failure")
+                VerifiedWebSession(
+                    profileName = session.profileName,
+                    account = VerifiedXAccount("42", "nytd_user", "NyTD User"),
+                    credentials = XSessionCredentials(
+                        "bearer-fixture",
+                        session.authToken,
+                        session.csrfToken,
+                        session.userId,
+                    ),
+                )
+            }
+            val viewModel = DeckViewModel(
+                settingsStore = DeckSettingsStore(root.resolve("layout/settings.json").toPath()),
+                accountStoreFile = accountFile,
+                sessionVerifier = verifier,
+                ioDispatcher = dispatcher,
+            )
+            advanceUntilIdle()
+
+            viewModel.acceptCapturedSession(
+                CapturedWebSession("profile-fixture", "42", "auth-fixture", "csrf-fixture"),
+            )
+            advanceUntilIdle()
+            assertEquals(AccountAuthStatus.FAILED, viewModel.state.value.accountAuthStatus)
+
+            viewModel.retryCapturedSessionVerification()
+            advanceUntilIdle()
+
+            assertEquals(2, attempts)
+            assertEquals(AccountAuthStatus.IDLE, viewModel.state.value.accountAuthStatus)
+            assertEquals("42", viewModel.state.value.selectedAccountId)
         } finally {
             Dispatchers.resetMain()
         }

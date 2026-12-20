@@ -3,6 +3,7 @@ package dev.nytweetdeck.android.xapi.live
 import dev.nytweetdeck.android.data.AccountSecrets
 import dev.nytweetdeck.android.xapi.XApiException
 import dev.nytweetdeck.android.xapi.XApiProfile
+import dev.nytweetdeck.android.xapi.webSessionCookieHeader
 import java.time.Clock
 import java.time.Duration
 import java.util.Locale
@@ -301,7 +302,7 @@ class LivePipelineClient(
     private fun authenticatedRequestBuilder(url: HttpUrl, account: AccountSecrets): Request.Builder = Request.Builder()
         .url(url)
         .header("Authorization", "Bearer ${account.webBearerToken}")
-        .header("Cookie", "auth_token=${account.authToken}; ct0=${account.csrfToken}")
+        .header("Cookie", account.webSessionCookieHeader())
         .header("X-CSRF-Token", account.csrfToken)
         .header("X-Twitter-Auth-Type", "OAuth2Session")
         .header("X-Twitter-Active-User", "yes")

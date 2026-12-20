@@ -25,7 +25,7 @@ class AuthenticatedGraphQlClientTest {
         val client = client(profile(), interceptor, transactions)
 
         client.execute(
-            credentials = credentials(),
+            credentials = credentials(userId = "42"),
             purpose = "homeForYou",
             variables = mapOf("count" to 20, "includePromotedContent" to false),
             language = "ja-JP",
@@ -33,6 +33,7 @@ class AuthenticatedGraphQlClientTest {
 
         val request = interceptor.singleRequest()
         assertEquals("Bearer bearer-fixture", request.header("Authorization"))
+        assertEquals("auth_token=auth-fixture; ct0=csrf-fixture; twid=u%3D42", request.header("Cookie"))
         assertEquals("csrf-fixture", request.header("X-CSRF-Token"))
         assertEquals("ja-jp", request.header("X-Twitter-Client-Language"))
         assertEquals("transaction-1", request.header(TRANSACTION_HEADER))
@@ -171,7 +172,8 @@ class AuthenticatedGraphQlClientTest {
         transactionIdService = transactions,
     )
 
-    private fun credentials() = XSessionCredentials("bearer-fixture", "auth-fixture", "csrf-fixture")
+    private fun credentials(userId: String? = null) =
+        XSessionCredentials("bearer-fixture", "auth-fixture", "csrf-fixture", userId)
 
     private fun profile(
         graphqlBaseUrl: String = "https://x.com/i/api/graphql",

@@ -29,3 +29,7 @@
 - PC共有メニューは6項目以上の上向き固定popupだと先頭の短いpostでcolumn領域に切られる。body portal、visible viewport内の上下自動配置、最大高さとscrollで全操作を維持する。Chrome headlessの全画面検証は対象tabを`Page.bringToFront`してから行う。未選択tabではuserActivation=trueでも実Fullscreenが`not granted`で拒否されることを確認した。
 - 連続削除のUndoでは元indexだけでは前方の複数カラムを逆順に復元できない。削除前の前後IDを保持し、生きている隣接カラムから挿入位置を決める。前方2カラムをどちらの順で戻しても元順になる回帰テストを残す。
 - 合成動画の検証URLは通信stubを有効化するまでfixtureへ公開しない。自動timeline refreshが間に走ると実URLへ先行アクセスする競合がある。録画はactive/focusと実frame生成を確認してから終了し、固定時間待ちだけに依存しない。CIのdecode待機失敗に備えてrequest/metadata/readyStateを診断へ残す。
+
+- 2026-12-20: Androidの#50では、ログインCookieの`twid`からユーザーIDだけを取り出して捨てていた。`XSessionCredentials`へIDを渡し、GraphQL・REST・composer・Live・署名/定義取得の`Cookie`に正規形`twid=u%3D<id>`を含める。生のCookie値をログ・UI・永続ストアへ追加しない。
+- 2026-12-20: 保存済みセッションの実X確認は`LiveSavedSessionSmokeTest`でホームを読み取る。アカウント情報や投稿本文を出力せず、再ログインやmutationを行わない。
+- 2026-12-20: カラム横移動ロック中はComposeのテスト用スクロールactionが露出しない。実装は`LazyListState.requestScrollToItem`をメニューを閉じる前に要求し、テストはロック選択メニュー内の対象を`performScrollTo`して選ぶ。多数カラムでも選択後に横スワイプが表示位置を変えないことを確認する。

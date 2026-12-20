@@ -36,7 +36,7 @@ class ListDirectoryRepository(
             else -> throw IllegalArgumentException("未対応のリスト範囲です。")
         }
         val body = graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             purpose,
             variables,
             language,

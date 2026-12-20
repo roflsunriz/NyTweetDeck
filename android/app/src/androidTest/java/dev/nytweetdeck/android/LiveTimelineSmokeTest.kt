@@ -46,12 +46,11 @@ class LiveTimelineSmokeTest {
         val savedColumns = DeckSettingsStore(
             context.filesDir.toPath().resolve("layout/settings.json"),
         ).load().columns
-        val homeColumnIndex = savedColumns.indexOfLast { it.kind == ColumnKind.HOME_FOR_YOU }
-        val homeColumnId = savedColumns[homeColumnIndex].id
+        val homeColumnId = savedColumns.last { it.kind == ColumnKind.HOME_FOR_YOU }.id
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithTag("deck-columns").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("deck-columns").performScrollToIndex(homeColumnIndex)
+        composeRule.navigateToDeckColumn(homeColumnId)
         composeRule.waitUntil(timeoutMillis = 30_000) {
             composeRule.onAllNodes(
                 hasTestTag("timeline-posts") and hasAnyAncestor(hasTestTag("column-$homeColumnId")),

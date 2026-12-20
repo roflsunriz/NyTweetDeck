@@ -32,7 +32,7 @@ class PostComposerRepository(
         val cardUri = submission.poll?.let { poll ->
             requireNotNull(client) { "投票カードを作成できません。" }.createPoll(account, poll, language)
         }
-        val credentials = XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken)
+        val credentials = XSessionCredentials.from(account)
         if (submission.scheduledAt != null) {
             val body = graphQlExecutor.execute(credentials, "schedulePost", scheduledVariables(submission, mediaIds), language)
             val id = runCatching {
@@ -155,7 +155,7 @@ class PostComposerRepository(
     ): Post {
         val variables = variables(text, replyToPostId, quotePostId)
         val body = graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             "createPost",
             variables,
             language,
@@ -167,7 +167,7 @@ class PostComposerRepository(
     fun delete(account: AccountSecrets, postId: String, language: String = "ja") {
         require(POST_ID.matches(postId)) { "削除対象ポストIDの形式が不正です。" }
         graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             "deletePost",
             mapOf("tweet_id" to postId),
             language,

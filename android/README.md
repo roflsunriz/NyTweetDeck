@@ -83,6 +83,9 @@ GitHub Secretsから一時keystoreへ復元して署名・検証・SHA-256生成
 検証には使用しない。debug本体とandroidTest APKを事前ビルドし、release APKと
 同じ署名であることを確認してから次を実行する。
 
+ログイン完了後のアカウント確認が一時的に失敗した場合は、アカウント画面の「再試行」で
+同じ取得済みセッションを使って確認できる。ブラウザのログイン画面を開き直さない。
+
 ```powershell
 .\run-aquos-live-tests.ps1 -AdbPath C:\path\to\adb.exe
 ```

@@ -17,7 +17,7 @@ class PostActionRepository(
         require(POST_ID.matches(postId)) { "ポストIDの形式が不正です。" }
         val request = request(postId, action, active)
         graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             request.purpose,
             request.variables,
             language,

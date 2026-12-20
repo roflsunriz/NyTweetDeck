@@ -69,6 +69,7 @@ class XApiEnvironment(
             bearerToken = bearerResolver.require(),
             authToken = session.authToken,
             csrfToken = session.csrfToken,
+            userId = session.userId,
         )
         // 検証時点ではアカウント未保存のため、署名生成が使えるよう一時的に差し出す。
         val account = pendingSession.runWith(credentials) {

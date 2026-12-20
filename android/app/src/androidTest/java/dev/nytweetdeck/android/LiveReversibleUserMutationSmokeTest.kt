@@ -35,9 +35,7 @@ class LiveReversibleUserMutationSmokeTest {
         val timeline = TimelineRepository(graphQl, TimelineResponseParser()).load(
             account, "homeForYou", language = "ja",
         )
-        val credentials = XSessionCredentials(
-            account.webBearerToken, account.authToken, account.csrfToken,
-        )
+        val credentials = XSessionCredentials.from(account)
         val parser = UserProfileParser()
         val targetAndProfile = timeline.posts
             .filter { it.author.id != account.userId }

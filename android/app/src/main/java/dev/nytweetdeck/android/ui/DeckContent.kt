@@ -197,13 +197,12 @@ internal fun DeckContent(
                 .distinctUntilChanged()
                 .collect(latestVisibleColumnsChanged)
         }
-        val columnNavigationScope = rememberCoroutineScope()
         Column(Modifier.fillMaxSize()) {
             if (state.lockColumnSwipe) {
                 LockedColumnSelector(
                     columns = state.columns,
                     selectedIndex = deckListState.firstVisibleItemIndex,
-                    onSelect = { index -> columnNavigationScope.launch { deckListState.scrollToItem(index) } },
+                    onSelect = { index -> deckListState.requestScrollToItem(index) },
                 )
             }
         LazyRow(

@@ -17,7 +17,7 @@ class PostDetailRepository(
 ) {
     fun loadFocal(account: AccountSecrets, postId: String, language: String = "ja"): Post {
         validatePostId(postId)
-        val credentials = XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken)
+        val credentials = XSessionCredentials.from(account)
         return fetchFocal(credentials, postId, language)
             ?: throw XApiException("ポスト詳細応答に対象ポストがありません。", 502)
     }
@@ -32,11 +32,7 @@ class PostDetailRepository(
     ): PostDetailPage {
         validatePostId(postId)
         val rankingMode = RankingMode.fromReplySort(replySort)
-        val credentials = XSessionCredentials(
-            bearerToken = account.webBearerToken,
-            authToken = account.authToken,
-            csrfToken = account.csrfToken,
-        )
+        val credentials = XSessionCredentials.from(account)
         val initialFocal = if (knownFocalPost == null) fetchFocal(credentials, postId, language) else null
         val conversationPage = responseParser.parseConversation(
             graphQlExecutor.execute(

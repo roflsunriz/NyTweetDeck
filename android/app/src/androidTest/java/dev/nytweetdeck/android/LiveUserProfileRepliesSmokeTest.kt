@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToKey
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.nytweetdeck.android.data.DeckSettingsStore
 import dev.nytweetdeck.android.model.ColumnKind
@@ -32,7 +31,7 @@ class LiveUserProfileRepliesSmokeTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("deck-columns").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("deck-columns").performScrollToKey(homeColumnId)
+        composeRule.navigateToDeckColumn(homeColumnId)
         composeRule.waitUntil(60_000) {
             composeRule.onAllNodes(
                 authorMatcher() and hasAnyAncestor(hasTestTag("column-$homeColumnId")),

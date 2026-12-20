@@ -91,6 +91,7 @@ class DeckViewModel(
     private val saveRequests = Channel<DeckUiState>(capacity = Channel.CONFLATED)
     @Volatile
     private var accountStore: AccountStore? = null
+    private var capturedSessionForRetry: CapturedWebSession? = null
     private val columnRemovalController = ColumnRemovalController()
     private var visibleColumnIds: Set<String> = emptySet()
     private val visibilityRefreshJobs = mutableMapOf<String, Job>()
@@ -373,6 +374,7 @@ class DeckViewModel(
     fun acceptCapturedSession(session: CapturedWebSession) {
         val verifier = sessionVerifier ?: return
         if (mutableState.value.accountAuthStatus == AccountAuthStatus.VERIFYING) return
+        capturedSessionForRetry = session
         mutableState.update { it.copy(accountAuthStatus = AccountAuthStatus.VERIFYING) }
         viewModelScope.launch(ioDispatcher) {
             try {
@@ -402,6 +404,7 @@ class DeckViewModel(
                     )
                 }
                 withContext(Dispatchers.Main.immediate) {
+                    capturedSessionForRetry = null
                     postDetailController?.reset()
                     userProfileController?.reset()
                     rememberSelectedAccountColumns()
@@ -429,6 +432,14 @@ class DeckViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * Xのログイン画面で得た同一セッションを再利用して検証をやり直す。
+     * 一時的な通信・Web資産取得の失敗で、ブラウザログインをやり直させない。
+     */
+    fun retryCapturedSessionVerification() {
+        capturedSessionForRetry?.let(::acceptCapturedSession)
     }
 
     fun selectAccount(accountId: String) {

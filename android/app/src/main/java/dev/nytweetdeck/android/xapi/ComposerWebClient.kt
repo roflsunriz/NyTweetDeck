@@ -120,7 +120,7 @@ class ComposerWebClient(
         val locale = language.takeIf { it.matches(Regex("[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*")) } ?: "ja"
         val builder = Request.Builder().url(url)
             .header("Authorization", "Bearer ${account.webBearerToken}")
-            .header("Cookie", "auth_token=${account.authToken}; ct0=${account.csrfToken}")
+            .header("Cookie", account.webSessionCookieHeader())
             .header("X-CSRF-Token", account.csrfToken)
             .header("X-Twitter-Auth-Type", "OAuth2Session")
             .header("X-Twitter-Active-User", "yes")

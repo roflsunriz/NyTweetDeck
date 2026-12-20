@@ -104,6 +104,7 @@ class XWebMetadataResolverTest {
                     bearerToken = "bearer",
                     authToken = "auth-tok",
                     csrfToken = "csrf-tok",
+                    userId = "42",
                 )
             },
         )
@@ -112,14 +113,14 @@ class XWebMetadataResolverTest {
 
         assertEquals(home.operationId, metadata.operationsByName[home.operationName]?.operationId)
         assertEquals(
-            "auth_token=auth-tok; ct0=csrf-tok",
+            "auth_token=auth-tok; ct0=csrf-tok; twid=u%3D42",
             observedHeaders[HOME_URL]?.get("Cookie"),
         )
         assertEquals("csrf-tok", observedHeaders[HOME_URL]?.get("X-CSRF-Token"))
         assertTrue(observedHeaders[MAIN_ASSET_URL]?.get("Cookie").isNullOrEmpty())
         assertEquals(
             mapOf(
-                "Cookie" to "auth_token=auth-tok; ct0=csrf-tok",
+                "Cookie" to "auth_token=auth-tok; ct0=csrf-tok; twid=u%3D42",
                 "X-CSRF-Token" to "csrf-tok",
                 "X-Twitter-Auth-Type" to "OAuth2Session",
                 "X-Twitter-Active-User" to "yes",

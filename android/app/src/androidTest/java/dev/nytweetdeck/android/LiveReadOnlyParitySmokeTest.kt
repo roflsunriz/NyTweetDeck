@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
-import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -41,7 +40,7 @@ class LiveReadOnlyParitySmokeTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("deck-columns").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("deck-columns").performScrollToKey(homeColumnId)
+        composeRule.navigateToDeckColumn(homeColumnId)
         composeRule.waitUntil(60_000) {
             composeRule.onAllNodes(
                 hasTestTag("timeline-posts") and hasAnyAncestor(hasTestTag("column-$homeColumnId")),

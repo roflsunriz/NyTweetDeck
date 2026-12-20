@@ -71,7 +71,7 @@ class ListMembershipRepository(
     ) {
         val request = request(userId, listId, action)
         graphQlExecutor.execute(
-            XSessionCredentials(account.webBearerToken, account.authToken, account.csrfToken),
+            XSessionCredentials.from(account),
             request.purpose,
             request.variables,
             language,

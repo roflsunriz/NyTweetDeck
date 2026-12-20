@@ -21,11 +21,7 @@ class TimelineRepository(
     ): TimelinePage {
         val query = TimelineQueryFactory.create(kind, target, cursor, sort)
         val body = graphQlExecutor.execute(
-            credentials = XSessionCredentials(
-                bearerToken = account.webBearerToken,
-                authToken = account.authToken,
-                csrfToken = account.csrfToken,
-            ),
+            credentials = XSessionCredentials.from(account),
             purpose = query.purpose,
             variables = query.variables,
             language = language,

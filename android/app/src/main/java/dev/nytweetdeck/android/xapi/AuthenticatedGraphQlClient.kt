@@ -1,5 +1,6 @@
 package dev.nytweetdeck.android.xapi
 
+import dev.nytweetdeck.android.data.AccountSecrets
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
@@ -22,10 +23,37 @@ data class XSessionCredentials(
     val bearerToken: String,
     val authToken: String,
     val csrfToken: String,
+    val userId: String? = null,
 ) {
     override fun toString(): String =
         "XSessionCredentials(bearerToken=<redacted>, authToken=<redacted>, csrfToken=<redacted>)"
+
+    companion object {
+        fun from(account: AccountSecrets): XSessionCredentials = XSessionCredentials(
+            bearerToken = account.webBearerToken,
+            authToken = account.authToken,
+            csrfToken = account.csrfToken,
+            userId = account.userId,
+        )
+    }
 }
+
+internal fun XSessionCredentials.webSessionCookieHeader(): String =
+    buildWebSessionCookieHeader(authToken, csrfToken, userId)
+
+internal fun AccountSecrets.webSessionCookieHeader(): String =
+    buildWebSessionCookieHeader(authToken, csrfToken, userId)
+
+private fun buildWebSessionCookieHeader(
+    authToken: String,
+    csrfToken: String,
+    userId: String?,
+): String {
+    val identity = userId?.takeIf(X_USER_ID::matches)?.let { "; twid=u%3D$it" }.orEmpty()
+    return "auth_token=$authToken; ct0=$csrfToken$identity"
+}
+
+private val X_USER_ID = Regex("[0-9]{1,24}")
 
 fun interface GraphQlExecutor {
     fun execute(
@@ -85,7 +113,7 @@ class AuthenticatedGraphQlClient(
 
         val requestBuilder = Request.Builder()
             .header("Authorization", "Bearer ${credentials.bearerToken}")
-            .header("Cookie", "auth_token=${credentials.authToken}; ct0=${credentials.csrfToken}")
+            .header("Cookie", credentials.webSessionCookieHeader())
             .header("X-CSRF-Token", credentials.csrfToken)
             .header("X-Twitter-Auth-Type", "OAuth2Session")
             .header("X-Twitter-Active-User", "yes")
