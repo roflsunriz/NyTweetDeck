@@ -240,6 +240,7 @@ export function PostDetailDialog({
         closeLabel={translation.closeDetail}
         onClose={close}
         presentation="route"
+        closeOnBackdropClick
       >
         <div className="post-detail-content" ref={contentRef} data-detail-post-id={postId}>
           {error !== null && detail === null ? (

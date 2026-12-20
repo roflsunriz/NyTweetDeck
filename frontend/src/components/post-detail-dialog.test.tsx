@@ -35,6 +35,34 @@ test("shows recommendations after an empty reply list without inventing replies"
   expect(container.querySelector(".detail-load-more")).toBeNull();
 });
 
+test("closes the root detail only when the desktop backdrop is clicked", async () => {
+  const closed = mock(() => undefined);
+  globalThis.fetch = (async () =>
+    Response.json({
+      post: timelinePost("900", "root post"),
+      replies: [],
+      nextCursor: null,
+    })) as unknown as typeof fetch;
+  const { container } = render(
+    <PostDetailDialog
+      postId="900"
+      accountId="account-1"
+      translation={translate("ja")}
+      onClose={closed}
+    />,
+  );
+  await screen.findByText("root post");
+  const backdrop = container.querySelector<HTMLElement>(".modal-backdrop.route");
+  const panel = container.querySelector<HTMLElement>(".modal-panel");
+  if (backdrop === null || panel === null) throw new Error("Missing post detail modal");
+
+  fireEvent.click(panel);
+  expect(closed).not.toHaveBeenCalled();
+
+  fireEvent.click(backdrop);
+  await waitFor(() => expect(closed).toHaveBeenCalledTimes(1));
+});
+
 test("keeps related posts separate across pages and nested navigation", async () => {
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = String(input);

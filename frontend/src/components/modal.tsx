@@ -7,6 +7,7 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
   presentation?: "modal" | "full-page" | "route";
+  closeOnBackdropClick?: boolean;
 }
 
 export function Modal({
@@ -15,6 +16,7 @@ export function Modal({
   onClose,
   children,
   presentation = "modal",
+  closeOnBackdropClick = false,
 }: ModalProps) {
   const titleId = useId();
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -38,6 +40,9 @@ export function Modal({
     <div
       ref={backdropRef}
       className={`modal-backdrop${presentation === "modal" ? "" : ` ${presentation}`}`}
+      onClick={(event) => {
+        if (closeOnBackdropClick && event.target === event.currentTarget) onClose();
+      }}
     >
       <section
         aria-labelledby={titleId}

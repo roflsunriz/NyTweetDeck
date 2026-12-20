@@ -1,6 +1,7 @@
 # 調査知見
 
 - 2026-12-20: frontendをTypeScript 7.1.2とBun 1.5.0へ移行し、BiomeをBunネイティブlint／formatへ置換した。React cleanupはeffect開始時にrefのMapを捕捉してunmount時の古い参照を防止する。native lint／format・型検査・261件test・frontend build・監査が成功した。
+- 2026-12-20: 詳細の背景クリックで閉じる操作は`Modal`全体の既定動作にせず、`PostDetailDialog`だけのopt-inにする。背景要素自身をクリックした場合（`event.target === event.currentTarget`）に限ることで、詳細パネル内の投稿・返信・操作ボタンへ伝播したクリックで閉じない。実ブラウザ検証はパネル外座標へCDPのマウスイベントを送って確認する。
 - Androidのdisk cacheはX response原文なので、action後のflagが古い。復元columnは自動更新OFFでも初回再取得し、先頭page外の表示中postはdetail APIで再検証する。PCもSSE再接続後に同様に再照合する。
 - 初回detailはconversation response内のfocal postを正本にし、含まれない場合だけ追加取得する。pagingでは直前に検証したfocalを再利用し、既知cacheを取得後の正本にしない。
 - X composeは即時/予約、media INIT→APPEND→FINALIZE(+GIF STATUS)、poll card、place、paid/AI disclosureを別契約として保持する。Java mock serverでPOST bodyが止まる場合はHTTP/2でなくHTTP/1.1を明示する。

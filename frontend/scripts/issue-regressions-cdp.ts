@@ -332,6 +332,35 @@ async function click(client: CdpClient, selector: string): Promise<void> {
   });
 }
 
+async function clickBackdropOutsidePanel(client: CdpClient, selector: string): Promise<void> {
+  const point = await client.evaluate<{ x: number; y: number } | null>(`(() => {
+    const backdrop = document.querySelector(${JSON.stringify(selector)});
+    const panel = backdrop?.querySelector(":scope > .modal-panel");
+    if (!(backdrop instanceof HTMLElement) || !(panel instanceof HTMLElement)) return null;
+    const bounds = backdrop.getBoundingClientRect();
+    const candidates = [
+      { x: bounds.left + 4, y: bounds.top + 4 },
+      { x: bounds.right - 4, y: bounds.top + 4 },
+      { x: bounds.left + 4, y: bounds.bottom - 4 },
+      { x: bounds.right - 4, y: bounds.bottom - 4 },
+    ];
+    return candidates.find(({ x, y }) => document.elementFromPoint(x, y) === backdrop) ?? null;
+  })()`);
+  if (point === null) throw new Error(`詳細背景のクリック可能領域がありません: ${selector}`);
+  await client.call("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    ...point,
+    button: "left",
+    clickCount: 1,
+  });
+  await client.call("Input.dispatchMouseEvent", {
+    type: "mouseReleased",
+    ...point,
+    button: "left",
+    clickCount: 1,
+  });
+}
+
 interface RouteHistory {
   hash: string;
   token: string | null;
@@ -432,6 +461,25 @@ async function verifyTimesAndLanguage(client: CdpClient): Promise<Record<string,
     );
   }
   return { absoluteDetailTime: true, absoluteQuoteTime: true, translatedSourceLanguage: "en" };
+}
+
+async function verifyDetailBackdropClose(
+  client: CdpClient,
+  timelineHistory: RouteHistory,
+): Promise<void> {
+  await clickBackdropOutsidePanel(
+    client,
+    '.modal-backdrop:has(>.modal-panel>.post-detail-content[data-detail-post-id="issue-root"])',
+  );
+  await waitForPageCondition(
+    client,
+    `document.querySelector(".post-detail-content") === null && ${restoredHistoryCondition(timelineHistory)}`,
+  );
+  await click(client, '[data-post-id="issue-root"] .post-text');
+  await waitForPageCondition(
+    client,
+    'document.querySelector(".post-detail-content[data-detail-post-id=issue-root] [data-post-id=issue-root]") !== null',
+  );
 }
 
 async function verifyReplyLayers(client: CdpClient, timelineHistory: RouteHistory): Promise<void> {
@@ -858,6 +906,7 @@ export async function verifyIssueRegressions(
     );
     const timelineHistory = await readRouteHistory(client);
     const times = await verifyTimesAndLanguage(client);
+    await verifyDetailBackdropClose(client, timelineHistory);
     await verifyReplyLayers(client, timelineHistory);
     const actions = await verifyActions(client);
     const video = await verifyVideoAndWakeLock(client);
@@ -865,6 +914,7 @@ export async function verifyIssueRegressions(
     results.push({
       view: "issues-17-through-23",
       ...times,
+      detailBackdropClose: true,
       replyComposerOrigins: ["profile", "detail", "recursive-1", "recursive-2", "recursive-3"],
       ...actions,
       ...video,
