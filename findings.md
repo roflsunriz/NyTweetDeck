@@ -1,5 +1,6 @@
 # 調査知見
 
+- 2026-12-20: frontendをTypeScript 7.1.2とBun 1.5.0へ移行し、BiomeをBunネイティブlint／formatへ置換した。React cleanupはeffect開始時にrefのMapを捕捉してunmount時の古い参照を防止する。native lint／format・型検査・261件test・frontend build・監査が成功した。
 - Androidのdisk cacheはX response原文なので、action後のflagが古い。復元columnは自動更新OFFでも初回再取得し、先頭page外の表示中postはdetail APIで再検証する。PCもSSE再接続後に同様に再照合する。
 - 初回detailはconversation response内のfocal postを正本にし、含まれない場合だけ追加取得する。pagingでは直前に検証したfocalを再利用し、既知cacheを取得後の正本にしない。
 - X composeは即時/予約、media INIT→APPEND→FINALIZE(+GIF STATUS)、poll card、place、paid/AI disclosureを別契約として保持する。Java mock serverでPOST bodyが止まる場合はHTTP/2でなくHTTP/1.1を明示する。
@@ -33,3 +34,4 @@
 - 2026-12-20: Androidの#50では、ログインCookieの`twid`からユーザーIDだけを取り出して捨てていた。`XSessionCredentials`へIDを渡し、GraphQL・REST・composer・Live・署名/定義取得の`Cookie`に正規形`twid=u%3D<id>`を含める。生のCookie値をログ・UI・永続ストアへ追加しない。
 - 2026-12-20: 保存済みセッションの実X確認は`LiveSavedSessionSmokeTest`でホームを読み取る。アカウント情報や投稿本文を出力せず、再ログインやmutationを行わない。
 - 2026-12-20: カラム横移動ロック中はComposeのテスト用スクロールactionが露出しない。実装は`LazyListState.requestScrollToItem`をメニューを閉じる前に要求し、テストはロック選択メニュー内の対象を`performScrollTo`して選ぶ。多数カラムでも選択後に横スワイプが表示位置を変えないことを確認する。
+- 2026-12-20: headless Chromeの詳細検証は外側の詳細コンテナだけでなくfocal postカードの描画まで待つ。合成動画は停止中なら再生して`requestVideoFrameCallback`を待ち、全画面遷移でWake Lock回数が増減し得るため固定回数でなく停止・再開・画面外移動ごとの差分を確認する。ページ可視性の偽装は実ライフサイクルと異なるため、可視性のWake Lock契約は単体テストで検証する。

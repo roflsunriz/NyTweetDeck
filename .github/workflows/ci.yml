@@ -36,7 +36,7 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+            "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"
 
       - name: Verify Android application
         working-directory: android
@@ -71,7 +71,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.0
+          bun-version: 1.5.0
 
       - name: Install frontend dependencies
         working-directory: frontend
@@ -167,7 +167,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.0
+          bun-version: 1.5.0
 
       - name: Prepare bundled frontend fixture
         working-directory: frontend

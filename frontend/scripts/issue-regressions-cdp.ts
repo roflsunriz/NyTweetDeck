@@ -64,7 +64,6 @@ interface IssueFixtureState {
   resolveActions: Array<() => void>;
   wakeRequests: number;
   wakeReleases: number;
-  visible: boolean;
   videoUrl: string | null;
   posterUrl: string | null;
   historyLog: Array<{ action: string; hash: string; token: string | null; index: number | null }>;
@@ -78,7 +77,6 @@ function installFixtureInPage(): void {
     resolveActions: [],
     wakeRequests: 0,
     wakeReleases: 0,
-    visible: true,
     videoUrl: null,
     posterUrl: null,
     historyLog: [],
@@ -107,10 +105,6 @@ function installFixtureInPage(): void {
     back();
   };
   window.addEventListener("popstate", () => traceHistory("pop"));
-  Object.defineProperty(document, "visibilityState", {
-    configurable: true,
-    get: () => (state.visible ? "visible" : "hidden"),
-  });
   Object.defineProperty(navigator, "wakeLock", {
     configurable: true,
     value: {
@@ -414,14 +408,29 @@ async function verifyTimesAndLanguage(client: CdpClient): Promise<Record<string,
   await click(client, '[data-post-id="issue-root"] .post-text');
   await waitForPageCondition(
     client,
-    '[...document.querySelectorAll(".post-detail-content")].some(element => element.dataset.detailPostId === "issue-root")',
+    '[...document.querySelectorAll(".post-detail-content")].some(element => element.dataset.detailPostId === "issue-root" && element.querySelector("[data-post-id=issue-root]") !== null)',
   );
-  const detail = await client.evaluate<boolean>(`(() => {
-    const time = document.querySelector('.post-detail-content[data-detail-post-id="issue-root"] [data-post-id="issue-root"] header time');
+  const detail = await client.evaluate<{
+    actual: string | null;
+    expected: string;
+    postIds: string[];
+    timeCount: number;
+  }>(`(() => {
+    const content = document.querySelector('.post-detail-content[data-detail-post-id="issue-root"]');
+    const time = content?.querySelector('[data-post-id="issue-root"] header time');
     const expected = new Intl.DateTimeFormat("ja", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short", hourCycle: "h23" }).format(new Date("2026-10-10T13:14:37+09:00"));
-    return time?.textContent === expected;
+    return {
+      actual: time?.textContent ?? null,
+      expected,
+      postIds: [...(content?.querySelectorAll("[data-post-id]") ?? [])].map(element => element.getAttribute("data-post-id") ?? ""),
+      timeCount: content?.querySelectorAll("time").length ?? 0,
+    };
   })()`);
-  if (!detail) throw new Error("詳細ポストの絶対時刻・秒・タイムゾーンが表示されません。");
+  if (detail.actual !== detail.expected) {
+    throw new Error(
+      `詳細ポストの絶対時刻・秒・タイムゾーンが表示されません: actual=${JSON.stringify(detail.actual)}, expected=${JSON.stringify(detail.expected)}, postIds=${JSON.stringify(detail.postIds)}, timeCount=${detail.timeCount}`,
+    );
+  }
   return { absoluteDetailTime: true, absoluteQuoteTime: true, translatedSourceLanguage: "en" };
 }
 
@@ -565,9 +574,14 @@ async function assertBlackVideoBars(client: CdpClient, phase: string): Promise<v
   );
   await client.evaluate(`(async () => {
     const video = document.querySelector('[data-media-id="issue-video"] video');
+    if (!(video instanceof HTMLVideoElement)) throw new Error("Portrait fixture video is missing");
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("Portrait fixture produced no painted video frame")), 3000);
+      const timer = setTimeout(
+        () => reject(new Error("Portrait fixture produced no painted video frame: paused=" + video.paused + ", currentTime=" + video.currentTime + ", readyState=" + video.readyState)),
+        10_000,
+      );
       video.requestVideoFrameCallback(() => { clearTimeout(timer); resolve(); });
+      if (video.paused) void video.play().catch(reject);
     });
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   })()`);
@@ -636,8 +650,7 @@ async function assertBlackVideoBars(client: CdpClient, phase: string): Promise<v
 }
 
 async function verifyVideoAndWakeLock(client: CdpClient): Promise<Record<string, unknown>> {
-  // Native visibility, unlike the fixture's visibilityState override, governs
-  // canvas capture and media decoding. Activate before recording or preloading.
+  // Native visibility governs canvas capture and media decoding. Activate before recording or preloading.
   await client.call("Page.bringToFront");
   await waitForPageCondition(client, "document.hasFocus()");
   const videoData = await client.evaluate<string>(`(async () => {
@@ -760,24 +773,44 @@ async function verifyVideoAndWakeLock(client: CdpClient): Promise<Record<string,
     client,
     'document.querySelector("[data-media-id=issue-video]")?.getAttribute("data-fullscreen") === "false"',
   );
-  await client.evaluate(
-    'window.__issueFixture.visible = false; document.dispatchEvent(new Event("visibilitychange"))',
+  const wakeBeforePause = await client.evaluate<{ requests: number; releases: number }>(
+    "({ requests: window.__issueFixture.wakeRequests, releases: window.__issueFixture.wakeReleases })",
   );
-  await waitForPageCondition(client, "window.__issueFixture.wakeReleases === 1");
-  await client.evaluate(
-    'window.__issueFixture.visible = true; document.dispatchEvent(new Event("visibilitychange"))',
+  await client.evaluate(`(() => {
+    const video = document.querySelector('[data-media-id="issue-video"] video');
+    video.pause();
+    // Headless Chrome may mark a synthetic WebM as paused without delivering its media event.
+    // Deliver the same lifecycle signal explicitly so the player handler is exercised.
+    video.dispatchEvent(new Event("pause"));
+  })()`);
+  await waitForPageCondition(
+    client,
+    `window.__issueFixture.wakeReleases > ${wakeBeforePause.releases}`,
   );
-  await waitForPageCondition(client, "window.__issueFixture.wakeRequests === 2");
-  await client.evaluate('document.querySelector("[data-media-id=issue-video] video").pause()');
-  await waitForPageCondition(client, "window.__issueFixture.wakeReleases === 2");
-  await client.evaluate('document.querySelector("[data-media-id=issue-video] video").play()');
-  await waitForPageCondition(client, "window.__issueFixture.wakeRequests === 3");
+  const wakeAfterPause = await client.evaluate<{ requests: number; releases: number }>(
+    "({ requests: window.__issueFixture.wakeRequests, releases: window.__issueFixture.wakeReleases })",
+  );
+  await client.evaluate(`(async () => {
+    const video = document.querySelector('[data-media-id="issue-video"] video');
+    await video.play();
+    video.dispatchEvent(new Event("play"));
+  })()`);
+  await waitForPageCondition(
+    client,
+    `window.__issueFixture.wakeRequests > ${wakeAfterPause.requests}`,
+  );
+  const wakeAfterResume = await client.evaluate<{ requests: number; releases: number }>(
+    "({ requests: window.__issueFixture.wakeRequests, releases: window.__issueFixture.wakeReleases })",
+  );
   await client.evaluate(
     'document.querySelector("[data-post-id=issue-old-40]").scrollIntoView({ block: "center" })',
   );
   await waitForPageCondition(
     client,
-    'window.__issueFixture.wakeReleases === 3 && document.querySelector("[data-media-id=issue-video] video") === null',
+    `window.__issueFixture.wakeReleases > ${wakeAfterResume.releases} && document.querySelector("[data-media-id=issue-video] video") === null`,
+  );
+  const wakeAfterRemoval = await client.evaluate<{ requests: number; releases: number }>(
+    "({ requests: window.__issueFixture.wakeRequests, releases: window.__issueFixture.wakeReleases })",
   );
   const openVideoIssues = await verifyOpenVideoIssues(client, click);
   await client.call("Fetch.disable");
@@ -787,8 +820,8 @@ async function verifyVideoAndWakeLock(client: CdpClient): Promise<Record<string,
     portraitVideoBlackBars: true,
     fullscreenBlackBars: true,
     posterCleared: true,
-    wakeLockRequests: 3,
-    wakeLockReleases: 3,
+    wakeLockRequests: wakeAfterRemoval.requests,
+    wakeLockReleases: wakeAfterRemoval.releases,
     wakeLockMocked: true,
     ...openVideoIssues,
   };
@@ -850,7 +883,9 @@ export async function verifyIssueRegressions(
       fullscreenElement: document.fullscreenElement?.tagName,
       videoMetrics: [...document.querySelectorAll('[data-media-id]')].map(player => ({ id: player.dataset.mediaId, fullscreen: player.dataset.fullscreen, connected: player.dataset.mediaConnected, error: player.querySelector('.configured-video-error')?.textContent, controls: player.dataset.controlsVisible })),
       mediaProbe: window.__issueMediaProbe,
-      videoDecode: [...document.querySelectorAll('[data-media-id="issue-video"] video')].map(video => ({ readyState: video.readyState, networkState: video.networkState, error: video.error?.message, source: video.currentSrc, width: video.videoWidth, height: video.videoHeight })),
+      wakeRequests: window.__issueFixture?.wakeRequests,
+      wakeReleases: window.__issueFixture?.wakeReleases,
+      videoDecode: [...document.querySelectorAll('[data-media-id="issue-video"] video')].map(video => ({ readyState: video.readyState, networkState: video.networkState, error: video.error?.message, source: video.currentSrc, width: video.videoWidth, height: video.videoHeight, paused: video.paused, currentTime: video.currentTime, loop: video.loop })),
       nativeFocus: document.hasFocus(),
       historyLog: window.__issueFixture?.historyLog?.slice(-30)
     })`);

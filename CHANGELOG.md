@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- フロントエンドをTypeScript 7.1系とBun 1.5.0へ更新し、BiomeをBunネイティブlint／formatへ移行した。React effect cleanupの参照を固定し、依存監査で検出された`ws`を修正版へ更新した。
+
 ### Fixed
 
 - READMEでfindings.mdへの案内に置き換わっていた本文を復元し、構成・開発・検証の説明をREADMEから直接読めるようにした。移動後のREADME更新は保持した。

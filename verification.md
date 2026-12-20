@@ -6,7 +6,13 @@
 - 修正: `XSessionCredentials`と保存済みアカウントからユーザーIDを引き継ぎ、全Web API要求と`/home`の署名/定義取得へ正規形の`twid`を追加した。確認失敗時は同じ取得済みセッションを使う「再試行」を追加し、ブラウザログインをやり直さない。横移動ロック中のカラム選択は、メニューを閉じる前に`requestScrollToItem`を要求するよう修正した。
 - ローカル検証: `testDebugUnitTest`、`lintDebug`、`lintRelease`、`assembleDebug`、`assembleDebugAndroidTest`、`assembleRelease`が成功。AndroidのOSV監査は33依存関係で既知の未撤回脆弱性0件、Android 0.7.1の変更履歴抽出も成功した。
 - AQUOS `353439835110621`: 保存済みアカウントがあることをファイル名だけで確認し、同一証明書のdebug/test APKを一時導入して検証後にnon-debuggable releaseへ復元した。`LiveSavedSessionSmokeTest`は保存済みセッションで実Xホーム投稿の取得に成功し、ログイン操作・投稿・反応の変更は行っていない。横移動ロック、9カラム目の明示選択、新着移動を含む`TimelineNavigationUiTest` 4件も成功した。
-- 稼働版反映: final APKはversionName 0.7.1/versionCode 21、non-debuggable、既存版と同じ署名証明書で、AQUOS上のSHA-256 `FE0301E5568E9FA6340E1E42A37C124C4B4252D6C9CA6454CE86AFC31BA44F55` と一致した。アプリデータのinodeは更新前後で維持され、最終releaseを起動してPID 12052を確認した。
+- 稼働版反映: 統合済みfinal APKはversionName 0.7.1/versionCode 21、non-debuggable、既存版と同じ署名証明書で、AQUOS上のSHA-256 `8DF232AA3E9B646A8BEA48B9D320E1B03BA1AF386AC04EBC9D5149D644351292` と一致した。アプリデータのinodeは更新前後で維持され、最終releaseを起動してPID 13086を確認した。
+- 統合後検証: Bun 1.5.0 / TypeScript 7.1.2でformat・lint・型検査・262件のテスト・build・監査が成功した。Spring Boot 4.2.0のMaven verify（164件）と、Chrome headlessによる各画面幅・RTL・詳細・動画・設定・共有・UndoのUI検証も成功した。Gradle 34件、Maven 70件、Bun 58件の依存監査で既知の未撤回脆弱性は0件だった。
+
+## 2026-12-20: TypeScript 7.1・Bun 1.5への移行
+
+- frontendでBun 1.5.0とTypeScript 7.1.2を使い、native lint／format、型検査、261件のBun test、build、依存監査を実行して成功した。`ws` 8.23.0で監査は脆弱性0件となった。
+- JavaバックエンドのMaven検証、稼働中NyTweetDeckへの反映、Androidのビルド・端末反映、公開は今回実施していない。
 
 ## 2026-11-10: README本文と配布情報の整備
 

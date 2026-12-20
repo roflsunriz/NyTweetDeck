@@ -1,2 +1,16 @@
 [test]
 preload = ["./src/test-setup.ts"]
+
+[lint]
+ignorePatterns = ["coverage/", "node_modules/", "src/sandbox/x-reference-captures/"]
+
+[fmt]
+printWidth = 100
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = false
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx"]
+rules = { "@typescript-eslint/no-this-alias" = "off" }
