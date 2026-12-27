@@ -99,7 +99,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     val okHttpBom = platform("com.squareup.okhttp3:okhttp-bom:5.5.1")
 
     implementation(composeBom)
